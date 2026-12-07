@@ -2,6 +2,8 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import ChristmasLights from './components/ChristmasLights';
+import Snowfall from './components/Snowfall';
 
 const siteUrl = 'https://georgianedgeinc.ca';
 
@@ -192,18 +194,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <div className="announceBar">
           <div className="wrap announceBarInner">
-            <p className="announceBarText">Winter property management &amp; check-ins — plus Christmas light installation and greenhouse care, now booking</p>
+            <p className="announceBarText">Merry Christmas from Stephen &amp; Kassidy — winter property management &amp; check-ins, plus Christmas light installation and greenhouse care, now booking</p>
             <div className="announceBarActions">
               <a className="announceBarBtn" href="/request-work">Book winter services</a>
               <a className="announceBarCall" href="tel:7054411215">Call 705-441-1215</a>
             </div>
           </div>
         </div>
+        <ChristmasLights />
         {children}
         <div className="mobileContactBar">
           <a className="mobileCall" href="tel:+17054411215">Call 705-441-1215</a>
           <a className="mobileRequest" href="/request-work">Request work</a>
         </div>
+        <Snowfall />
         <Analytics />
         <SpeedInsights />
       </body>
