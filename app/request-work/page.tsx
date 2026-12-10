@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, ClipboardList, ShieldCheck } from 'lucide-react';
+import { ClipboardList, ShieldCheck } from 'lucide-react';
 import SiteNav from '../components/SiteNav';
+import RequestForm from './RequestForm';
 
 export const metadata: Metadata = {
   title: { absolute: 'Request a Quote | Landscaping & Property Care, Georgian Bay' },
@@ -31,7 +32,6 @@ export const metadata: Metadata = {
   },
 };
 
-const jobberRequestUrl = 'https://clienthub.getjobber.com/hubs/4dddfa75-84ac-4cd0-b8af-250b1a49d53c/public/requests/304805/new';
 const phoneDisplay = '705-441-1215';
 const phoneHref = 'tel:+17054411215';
 const facebookUrl = 'https://www.facebook.com/GeorgianEdgeLandscaping/';
@@ -88,12 +88,9 @@ export default function RequestWorkPage() {
         <div className="requestPhoto" aria-hidden="true"></div>
         <div className="requestCard">
           <ClipboardList size={34} />
-          <h2 className="serif">Start a request through Jobber</h2>
-          <p>For now, Georgian Edge is using Jobber to collect work requests while the custom CRM is being built. This keeps quote requests organized and makes sure nothing gets missed.</p>
-          <a className="btn primary requestButton" href={jobberRequestUrl} target="_blank" rel="noopener noreferrer">
-            Open request form <ArrowRight size={18} />
-          </a>
-          <p className="smallNote">The form opens securely on Jobber in a new tab.</p>
+          <h2 className="serif">Start your request</h2>
+          <p>Fill out the form below and your request comes straight to Stephen &amp; Kassidy — no third-party form and no account to create. The more you can share about the property and the work, the faster we can follow up with next steps.</p>
+          <RequestForm />
         </div>
         <div className="requestSteps">
           <div><span>1</span><p>Describe the cleanup, landscape build or refresh, planting, pruning, pond-edge repair, inspection, seasonal support, or property care you need.</p></div>
@@ -104,7 +101,7 @@ export default function RequestWorkPage() {
 
       <section className="trustStrip wrap">
         <ShieldCheck size={22} />
-        <p>Temporary Jobber form now. Custom Georgian Edge CRM later — same website flow, cleaner backend when ready.</p>
+        <p>Requests go straight to Georgian Edge — no third-party forms or middlemen. Stephen &amp; Kassidy read every request personally.</p>
       </section>
 
       <section className="cta wrap">
