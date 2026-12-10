@@ -1,9 +1,29 @@
 'use client';
 
-import { useState } from 'react';
-import { CheckCircle2, Send } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, ImagePlus, Send, X } from 'lucide-react';
 
 const ENDPOINT = 'https://crm.georgianedgeinc.ca/api/public/request';
+
+// Photo rules mirror the CRM's intake exactly: up to 4 photos, each
+// 6 MB or smaller, JPG / PNG / WebP only (the CRM re-checks the file
+// bytes server-side, so anything that slips past here still gets a
+// clear error back rather than a silent drop).
+const MAX_PHOTOS = 4;
+const MAX_PHOTO_BYTES = 6 * 1024 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+type PickedPhoto = { file: File; url: string };
+
+function photoProblem(file: File): string {
+  if (!PHOTO_TYPES.includes(file.type)) {
+    return `"${file.name}" isn't a JPG, PNG or WebP photo — please pick a different file.`;
+  }
+  if (file.size > MAX_PHOTO_BYTES) {
+    return `"${file.name}" is too large — photos can be up to 6 MB each.`;
+  }
+  return '';
+}
 
 // Service options match the services listed on the site's Services page,
 // plus an "Other / not sure" catch-all.
@@ -71,6 +91,51 @@ export default function RequestForm() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [serverError, setServerError] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [photos, setPhotos] = useState<PickedPhoto[]>([]);
+  const [photoError, setPhotoError] = useState('');
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
+  // Preview URLs are object URLs — release them when the form goes away.
+  const photosRef = useRef<PickedPhoto[]>([]);
+  photosRef.current = photos;
+  useEffect(() => {
+    return () => {
+      photosRef.current.forEach((p) => URL.revokeObjectURL(p.url));
+    };
+  }, []);
+
+  function addPhotos(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    const picked = Array.from(fileList);
+    let problem = '';
+    const accepted: PickedPhoto[] = [];
+    for (const file of picked) {
+      const p = photoProblem(file);
+      if (p) {
+        problem = p;
+        continue;
+      }
+      if (photos.length + accepted.length >= MAX_PHOTOS) {
+        problem = `You can add up to ${MAX_PHOTOS} photos — extras were left off.`;
+        continue;
+      }
+      accepted.push({ file, url: URL.createObjectURL(file) });
+    }
+    if (accepted.length > 0) setPhotos((prev) => [...prev, ...accepted]);
+    setPhotoError(problem);
+    // Reset the input so picking the same file again still fires onChange.
+    if (photoInputRef.current) photoInputRef.current.value = '';
+  }
+
+  function removePhoto(index: number) {
+    setPhotos((prev) => {
+      const next = [...prev];
+      const [gone] = next.splice(index, 1);
+      if (gone) URL.revokeObjectURL(gone.url);
+      return next;
+    });
+    setPhotoError('');
+  }
 
   function update(field: keyof FormValues, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -94,23 +159,38 @@ export default function RequestForm() {
       setErrors(validationErrors);
       return;
     }
+    // Re-check the picked photos at send time too (the server enforces
+    // the same rules — this just saves a round trip).
+    for (const { file } of photos) {
+      const p = photoProblem(file);
+      if (p) {
+        setPhotoError(p);
+        return;
+      }
+    }
+    if (photos.length > MAX_PHOTOS) {
+      setPhotoError(`You can add up to ${MAX_PHOTOS} photos — please remove the extras.`);
+      return;
+    }
     setStatus('sending');
     setServerError('');
     try {
+      // Multipart so the photos ride along with the fields. The CRM
+      // accepts this and the plain JSON shape interchangeably.
+      const formData = new FormData();
+      formData.append('name', values.name.trim());
+      formData.append('email', values.email.trim());
+      formData.append('phone', values.phone.trim());
+      formData.append('address', values.address.trim());
+      formData.append('city', values.city.trim());
+      formData.append('service', values.service);
+      formData.append('timing', values.timing);
+      formData.append('description', values.description.trim());
+      formData.append('website2', '');
+      photos.forEach(({ file }) => formData.append('photos', file));
       const response = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          email: values.email.trim(),
-          phone: values.phone.trim(),
-          address: values.address.trim(),
-          city: values.city.trim(),
-          service: values.service,
-          timing: values.timing,
-          description: values.description.trim(),
-          website2: '',
-        }),
+        body: formData,
       });
       if (response.ok) {
         setStatus('sent');
@@ -261,6 +341,37 @@ export default function RequestForm() {
             placeholder="Tell us about the property and the cleanup, build, planting, checks, or other work you'd like quoted."
           />
           {errors.description && <p className="fieldError">{errors.description}</p>}
+        </div>
+        <div className="field full">
+          <label htmlFor="request-photos">
+            <ImagePlus size={16} aria-hidden="true" /> Add photos (optional, up to {MAX_PHOTOS})
+          </label>
+          <input
+            id="request-photos"
+            name="photos"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            ref={photoInputRef}
+            onChange={(e) => addPhotos(e.target.files)}
+            aria-invalid={!!photoError}
+          />
+          <p className="formNote">JPG, PNG or WebP, up to 6 MB each — the yard, the beds, the hedge, whatever shows the work.</p>
+          {photos.length > 0 && (
+            <ul className="photoList">
+              {photos.map((p, i) => (
+                <li key={p.url}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.url} alt="" />
+                  <span className="photoName">{p.file.name}</span>
+                  <button type="button" className="photoRemove" onClick={() => removePhoto(i)}>
+                    <X size={14} aria-hidden="true" /> Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {photoError && <p className="fieldError">{photoError}</p>}
         </div>
       </div>
 
