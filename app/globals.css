@@ -130,3 +130,28 @@
 @keyframes xmasTwinkle{0%,100%{opacity:1}50%{opacity:.45}}
 .snowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
 @media (prefers-reduced-motion: reduce){.xmasBulb{animation:none}}
+
+/* Request form (request-work page, Dec 2026): native form that posts
+   straight to the Georgian Edge CRM. Styled to sit inside .requestCard
+   in the site palette (forest / cream / earth). */
+.requestForm{display:grid;gap:16px;margin-top:22px}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:grid;gap:7px;align-content:start}
+.field.full{grid-column:1/-1}
+.field label{font-family:var(--subheading-font);font-weight:900;font-size:.92rem;letter-spacing:.02em;color:var(--forest)}
+.field .req,.formNote .req{color:var(--earth)}
+.field input,.field select,.field textarea{font:inherit;font-weight:400;color:var(--ink);background:#fff;border:1px solid rgba(31,61,50,.28);border-radius:14px;padding:12px 14px;width:100%}
+.field textarea{min-height:118px;resize:vertical;line-height:1.55}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--forest);outline:3px solid rgba(227,201,141,.55);outline-offset:1px}
+.field input[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:#9c3a2d}
+.fieldError{margin:0;font-size:.88rem;font-weight:600;line-height:1.45;color:#9c3a2d}
+.formNote{margin:0;font-size:.9rem;line-height:1.55;color:#425044}
+.formError{margin:0;background:rgba(156,58,45,.08);border:1px solid rgba(156,58,45,.35);border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.5;color:#7e2d21}
+.requestForm .btn{font:inherit;border:0;cursor:pointer;justify-self:start}
+.requestForm .btn:disabled{opacity:.6;cursor:wait}
+.requestForm .honeypot{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.requestSuccess{margin-top:22px;display:grid;gap:8px;justify-items:start}
+.requestSuccess h3{font-size:1.9rem;line-height:1;margin:6px 0 0;color:var(--forest)}
+.requestSuccess p{margin:0}
+.requestSuccess .smallNote a{font-weight:800;color:var(--forest);border-bottom:1px solid currentColor}
+@media(max-width:860px){.formGrid{grid-template-columns:1fr}.requestForm .btn{width:100%}}
